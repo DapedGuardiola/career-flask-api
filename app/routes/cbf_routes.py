@@ -1,41 +1,24 @@
 from flask import Blueprint, request, jsonify
-from app.service.sawService import calculate_saw
-from app.service.similar_movie_service import get_similar_movies
+from app.service.sawService import calculate_cbf
 
 cbf_bp = Blueprint('cbf', __name__, url_prefix='/cbf')
 
 
-# EXISTING ROUTE
-@cbf_bp.route('/rank', methods=['POST'])
+@cbf_bp.route('/careerRecommendation', methods=['POST'])
 def rank():
+    data = request.get_json() or {}
+    careers = data.get('careers', [])
+    criteria = data.get('criteria', {})
 
-    data = request.get_json()
-    movies = data['movies']
-
-    ranked_ids = calculate_saw(movies)
+    ranked = calculate_cbf(careers, criteria)
+    ranked_ids = [item['career_id'] for item in ranked]
 
     return jsonify({
-        'ranked_ids': ranked_ids
+        'ranked_ids': ranked_ids,
+        'ranked': ranked,
     })
 
 
-# NEW ROUTE - SIMILAR MOVIES
-@cbf_bp.route('/similar', methods=['POST'])
-def similar_movies():
-
-    data = request.get_json()
-
-    target_movie = data['target_movie']
-    movies = data['movies']
-
-    result = get_similar_movies(
-        target_movie,
-        movies
-    )
-
-    return jsonify({
-        'similar_ids': result
-    })
 
 # @cbf_bp.route('/similar-movies', methods=['GET'])
 # def similar_movies():
